@@ -1,0 +1,49 @@
+name: Build Cavernas de Pixel APK (V7 Firebase)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cavernas-v7.html'
+      - 'android-v7.zip'
+      - '.github/workflows/build-apk-v7.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto Android V7
+        run: |
+          test -f android-v7.zip
+          test -f cavernas-v7.html
+          unzip -q android-v7.zip -d .
+          test -f android/settings.gradle
+          test -f android/app/build.gradle
+
+      - name: Compilar APK V7 Firebase
+        run: gradle --no-daemon -p android assembleDebug
+
+      - name: Disponibilizar APK V7
+        uses: actions/upload-artifact@v4
+        with:
+          name: CavernasDePixel-V7-Firebase-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
