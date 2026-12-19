@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Um documento por jogador: users/{uid}. Só o próprio dono lê e grava.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['save', 't', 'v'])
+        && request.resource.data.save is string
+        && request.resource.data.save.size() < 200000
+        && request.resource.data.t is int
+        && request.resource.data.v is int;
+
+      allow delete: if false;
+    }
+
+    // Tudo o mais fica bloqueado.
+  }
+}
