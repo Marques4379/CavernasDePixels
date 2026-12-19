@@ -32,9 +32,9 @@ jobs:
 
       - name: Extrair projeto Android V7
         run: |
-          test -f android-v7.zip
+          test -f android.zip
           test -f cavernas-v7.html
-          unzip -q android-v7.zip -d .
+          unzip -q android.zip -d .
           test -f android/settings.gradle
           test -f android/app/build.gradle
 
