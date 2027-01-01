@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'cavernas-v7-E2.2-arte.html'
+      - 'cavernas-v7-E5.1.html'
       - 'android.zip'
       - '.github/workflows/build-apk-v7.yml'
 
@@ -33,10 +33,16 @@ jobs:
       - name: Extrair projeto Android V7
         run: |
           test -f android.zip
-          test -f cavernas-v7-E2.2-arte.html
+          test -f cavernas-v7-E5.1.html
           unzip -q android.zip -d .
           test -f android/settings.gradle
           test -f android/app/build.gradle
+
+      - name: Atualizar HTML empacotado
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp cavernas-v7-E5.1.html android/app/src/main/assets/index.html
+          cmp -s cavernas-v7-E5.1.html android/app/src/main/assets/index.html
 
       - name: Compilar APK V7 Firebase
         run: gradle --no-daemon -p android assembleDebug
